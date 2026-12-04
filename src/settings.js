@@ -109,19 +109,14 @@ export class Settings {
 
     buildPanel() {
         const settings = this;
-        const useFocusLock = findFocusLock();
+        const ModalFocusLock = modalFocusLock(findFocusLock());
         function MolluSettings() {
             const [revision, bump] = React.useState(0);
             const root = React.useRef(null);
-            const modal = React.useMemo(
-                () => ({
-                    get current() {
-                        return root.current?.closest(".bd-modal-root") ?? root.current;
-                    },
-                }),
-                [],
-            );
-            useFocusLock?.(modal);
+            const [modal, setModal] = React.useState(null);
+            React.useLayoutEffect(() => {
+                setModal(root.current?.closest(".bd-modal-root") ?? null);
+            }, []);
             React.useEffect(() => {
                 let custom = settings.usesCustomModel;
                 return settings.onChange((id) => {
@@ -139,6 +134,7 @@ export class Settings {
                 "div",
                 { ref: root, className: SETTINGS_CLASS },
                 React.cloneElement(panel, { key: `panel-${revision}` }),
+                ModalFocusLock && modal && React.createElement(ModalFocusLock, { modal }),
             );
         }
         return React.createElement(MolluSettings);
@@ -391,6 +387,21 @@ export class Settings {
 }
 
 export const SETTINGS_CLASS = "mollu-settings";
+
+// A BetterDiscord modal opened over Discord's settings has to join the lock stack, or the lock
+// beneath sends every focus back to its own search. Drawn inline, the panel already sits inside
+// that lock; a lock of its own would pull focus back from anything outside the panel, even
+// Discord's container that takes focus when a dropdown option is pressed, scrolling the panel
+// down and closing the list before the click lands. Even a disabled lock joins the stack and
+// silences the one beneath, so it is mounted only for a modal.
+function modalFocusLock(useFocusLock) {
+    if (!useFocusLock) return null;
+    return function ModalFocusLock({ modal }) {
+        const ref = React.useMemo(() => ({ current: modal }), [modal]);
+        useFocusLock(ref);
+        return null;
+    };
+}
 
 const CUSTOM_MODEL_FIELD = "customModel";
 

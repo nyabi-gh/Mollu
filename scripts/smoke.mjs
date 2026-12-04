@@ -1539,27 +1539,52 @@ check("settings: the advanced section carries a working cache-clear button", () 
     assert.equal(cleared, 1);
 });
 
-check("settings: the modal joins Discord's focus locks, or the one under it takes every keystroke", () => {
+check("settings: only a BetterDiscord modal joins Discord's focus locks", () => {
     const { getModule } = BdApi.Webpack;
-    const { useRef } = BdApi.React;
+    const { useRef, useState, useLayoutEffect } = BdApi.React;
     const locked = [];
     const modal = { id: "modal" };
-    let field = { closest: (selector) => (selector === ".bd-modal-root" ? modal : null) };
+    let field;
+
+    // Keeps state between two renders so the modal found after mount reaches the second one.
+    const renderMounted = (panel) => {
+        const slots = [];
+        let index = 0;
+        BdApi.React.useState = (init) => {
+            const slot = index++;
+            if (!(slot in slots)) slots[slot] = typeof init === "function" ? init() : init;
+            return [slots[slot], (next) => (slots[slot] = next)];
+        };
+        BdApi.React.useLayoutEffect = (effect) => effect();
+        panel.type();
+        index = 0;
+        const tree = panel.type();
+        for (const child of tree.props.children) {
+            if (typeof child?.type === "function") child.type(child.props);
+        }
+        return tree;
+    };
 
     BdApi.Webpack.getModule = () => (ref) => locked.push(ref);
     BdApi.React.useRef = () => ({ current: field });
     try {
-        const panel = new Settings().buildPanel();
-        panel.type();
+        field = { closest: (selector) => (selector === ".bd-modal-root" ? modal : null) };
+        renderMounted(new Settings().buildPanel());
         assert.equal(locked.length, 1);
         assert.equal(locked[0].current, modal, "the whole modal is locked, so Done stays reachable");
 
         field = { closest: () => null };
-        panel.type();
-        assert.equal(locked[1].current, field, "outside a BetterDiscord modal the panel locks itself");
+        renderMounted(new Settings().buildPanel());
+        assert.equal(
+            locked.length,
+            1,
+            "inline in Discord's settings a lock of the panel's own steals focus from its dropdowns",
+        );
     } finally {
         BdApi.Webpack.getModule = getModule;
         BdApi.React.useRef = useRef;
+        BdApi.React.useState = useState;
+        BdApi.React.useLayoutEffect = useLayoutEffect;
     }
 });
 
