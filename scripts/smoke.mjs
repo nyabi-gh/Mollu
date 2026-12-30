@@ -1472,29 +1472,21 @@ check("rename: what Undertone saved replaces what Mollu 1.4 left behind, and mov
     }
 });
 
-const { downloadUrlFor, readVersion, isNewer, Updater, verifySignature } = await import("../src/updater.js");
+const { latestVersion, readVersion, isNewer, Updater, verifySignature } = await import("../src/updater.js");
 
-check("updater: the download url is the latest release asset, from meta.source and nowhere else", () => {
-    assert.equal(
-        downloadUrlFor("https://github.com/nyabi-gh/mollu"),
-        "https://github.com/nyabi-gh/mollu/releases/latest/download/Mollu.plugin.js",
-    );
-    assert.equal(
-        downloadUrlFor("https://github.com/nyabi-gh/mollu.git"),
-        downloadUrlFor("https://github.com/nyabi-gh/mollu"),
-    );
-
-    assert.equal(downloadUrlFor("http://github.com/nyabi-gh/mollu"), null);
-    assert.equal(downloadUrlFor("https://evil.example/nyabi-gh/mollu"), null);
-    assert.equal(downloadUrlFor("https://github.com/nyabi-gh/mollu/../../other"), null);
-    assert.equal(downloadUrlFor(""), null);
-    assert.equal(downloadUrlFor(undefined), null);
+check("updater: only a plain version number is read from latest.json", () => {
+    assert.equal(latestVersion('{"version": "1.6.0", "files": []}'), "1.6.0");
+    for (const version of ["1.6", "v1.6.0", "1.6.0/../../other", "1.6.0-beta.1", "", null, 1]) {
+        assert.equal(latestVersion(JSON.stringify({ version })), null, String(version));
+    }
+    assert.equal(latestVersion("null"), null);
+    assert.equal(latestVersion("<html>"), null);
 });
 
-await checkAsync("updater: a repository with no release reports unavailable, not a failure", async () => {
+await checkAsync("updater: a site with no release reports unavailable, not a failure", async () => {
     const results = [];
     const updater = new Updater({
-        meta: { source: "https://github.com/nyabi-gh/mollu", version: "1.0.0" },
+        meta: { version: "1.0.0" },
         settings: { current: { autoUpdate: true } },
         onResult: (result) => results.push(result),
     });
@@ -2657,9 +2649,15 @@ await checkAsync(
         assert.equal(await verifySignature(release, signed(release), ""), false, "no key, no install");
 
         let served = { text: release, sig: signed(release) };
+        let latest = "1.3.0";
         const previous = BdApi.Net.fetch;
         BdApi.Net.fetch = async (url) => {
-            const body = url.endsWith(".sig") ? served.sig : served.text;
+            const file = `https://dl.nyabi.me/mollu/v${latest}/Mollu.plugin.js`;
+            const body = {
+                "https://dl.nyabi.me/mollu/latest.json": JSON.stringify({ version: latest }),
+                [file]: served.text,
+                [`${file}.sig`]: served.sig,
+            }[url];
             return body == null
                 ? new Response("Not Found", { status: 404 })
                 : new Response(body, { status: 200 });
@@ -2667,7 +2665,7 @@ await checkAsync(
         const make = (answer) => {
             const log = { results: [], asked: 0, written: [] };
             const updater = new Updater({
-                meta: { source: "https://github.com/nyabi-gh/Mollu", version: "1.2.0" },
+                meta: { version: "1.2.0" },
                 settings: { current: { autoUpdate: true } },
                 onResult: (result) => log.results.push(result),
                 confirm: async (offer) => {
@@ -2708,6 +2706,22 @@ await checkAsync(
             await updater.check();
             assert.deepEqual(log.results, [{ status: "unsigned", version: "1.3.0" }]);
             assert.deepEqual(log.written, []);
+
+            ({ updater, log } = make(true));
+            served = { text: release, sig: signed(release) };
+            latest = "1.4.0";
+            await updater.check({ announce: true });
+            assert.deepEqual(
+                log.results,
+                [{ status: "failed", message: "unexpected file" }],
+                "an old signed file is not offered as a newer version",
+            );
+            assert.deepEqual(log.written, []);
+
+            ({ updater, log } = make(true));
+            latest = "1.2.0";
+            await updater.check({ announce: true });
+            assert.deepEqual(log.results, [{ status: "current", version: "1.2.0" }]);
         } finally {
             BdApi.Net.fetch = previous;
         }

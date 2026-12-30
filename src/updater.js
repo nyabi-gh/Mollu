@@ -3,13 +3,16 @@ import { getText } from "./lib/net.js";
 import { logger } from "./lib/logger.js";
 import { UPDATE_PUBLIC_KEY } from "./update-key.js";
 
-const GITHUB_HOST = "https://github.com";
+const RELEASES = "https://dl.nyabi.me/mollu";
 const MAX_BYTES = 5 * 1024 * 1024;
 
-export function downloadUrlFor(source) {
-    const match = /^https:\/\/github\.com\/([\w.-]+)\/([\w.-]+?)(?:\.git)?\/?$/.exec(String(source || ""));
-    if (!match) return null;
-    return `${GITHUB_HOST}/${match[1]}/${match[2]}/releases/latest/download/${NAME}.plugin.js`;
+export function latestVersion(text) {
+    try {
+        const { version } = JSON.parse(text);
+        return /^\d+\.\d+\.\d+$/.test(version) ? version : null;
+    } catch {
+        return null;
+    }
 }
 
 export function readVersion(text) {
@@ -33,7 +36,7 @@ export function isNewer(remote, current) {
 }
 
 // A plugin runs with Node's reach, so a release is installed only when it carries a signature
-// made with the key whose public half ships in this build. A hijacked account or release page
+// made with the key whose public half ships in this build. A hijacked server or download page
 // cannot produce one.
 export async function verifySignature(text, signature, publicKey = UPDATE_PUBLIC_KEY) {
     const subtle = globalThis.crypto?.subtle;
@@ -107,16 +110,20 @@ export class Updater {
     }
 
     async _check(announce) {
-        const url = downloadUrlFor(this._meta?.source);
-        if (!url) {
-            logger.warn(`no update url; meta.source is not a github repository: ${this._meta?.source}`);
-            if (announce) this._onResult({ status: "unavailable" });
-            return null;
-        }
-
+        const current = this._meta?.version ?? "0";
+        let version;
+        let url;
         let text;
         try {
-            text = await getText(url);
+            version = latestVersion(await getText(`${RELEASES}/latest.json`));
+            if (version && !isNewer(version, current)) {
+                if (announce) this._onResult({ status: "current", version: current });
+                return null;
+            }
+            if (version) {
+                url = `${RELEASES}/v${version}/${NAME}.plugin.js`;
+                text = await getText(url);
+            }
         } catch (e) {
             logger.warn("update check failed:", (e && e.message) || e);
             if (e && e.status === 404) {
@@ -127,16 +134,10 @@ export class Updater {
             return null;
         }
 
-        const version = readVersion(text);
-        if (!version || text.length > MAX_BYTES) {
-            logger.warn(`the file at ${url} is not a ${NAME} build`);
+        // The signature covers the file and not latest.json, so the version in the file decides.
+        if (!version || readVersion(text) !== version || text.length > MAX_BYTES) {
+            logger.warn(`${RELEASES} does not offer a ${NAME} build of the version it names`);
             if (announce) this._onResult({ status: "failed", message: "unexpected file" });
-            return null;
-        }
-
-        const current = this._meta?.version ?? "0";
-        if (!isNewer(version, current)) {
-            if (announce) this._onResult({ status: "current", version: current });
             return null;
         }
 

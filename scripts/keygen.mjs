@@ -33,8 +33,5 @@ writeFileSync(
 console.log(`private key -> ${out}`);
 console.log("public key  -> src/update-key.js");
 console.log(
-    `\nStore the private key as the MOLLU_SIGNING_KEY secret of the GitHub repository:\n  gh secret set MOLLU_SIGNING_KEY < "${out}"`,
-);
-console.log(
-    "Keep a copy somewhere safe. Without it, no future release can be installed by builds that trust this key.",
+    "\nKeep a copy somewhere safe. Without it, no future release can be installed by builds that trust this key.",
 );
