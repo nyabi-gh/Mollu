@@ -137,12 +137,12 @@ var STRINGS = {
     "toast.cacheCleared": "Cleared {count} cached translations",
     "toast.updated": "Updated to v{version}",
     "toast.upToDate": "Already up to date (v{version})",
-    "toast.updateUnavailable": "No release to update from. Check the plugin's source repository.",
+    "toast.updateUnavailable": "No release to update from. Check nyabi.me.",
     "toast.updateFailed": "Could not check for updates · {message}",
     "toast.updateUnsigned": "v{version} is out but carries no signature, so it was not installed",
-    "toast.updateBadSignature": "v{version} failed its signature check and was not installed. Download it only from the official repository.",
+    "toast.updateBadSignature": "v{version} failed its signature check and was not installed. Download it only from nyabi.me.",
     "update.title": "Mollu v{version} is available",
-    "update.body": "Installed: v{current}. The signature checks out. What changed: {notes}",
+    "update.body": "Installed: v{current}. The signature checks out. More: {page}",
     "update.confirm": "Install",
     "update.cancel": "Later",
     "error.noApiKey": "No API key configured",
@@ -265,12 +265,12 @@ var STRINGS = {
     "toast.cacheCleared": "번역 캐시 {count}개를 비웠습니다",
     "toast.updated": "v{version} 로 업데이트했습니다",
     "toast.upToDate": "이미 최신 버전입니다 (v{version})",
-    "toast.updateUnavailable": "업데이트를 받을 릴리즈가 없습니다. 플러그인의 소스 저장소를 확인하세요.",
+    "toast.updateUnavailable": "업데이트를 받을 릴리즈가 없습니다. nyabi.me 를 확인하세요.",
     "toast.updateFailed": "업데이트를 확인하지 못했습니다 · {message}",
     "toast.updateUnsigned": "v{version} 이 나왔지만 서명이 없어 설치하지 않았습니다",
-    "toast.updateBadSignature": "v{version} 의 서명이 맞지 않아 설치하지 않았습니다. 공식 저장소에서만 받으세요.",
+    "toast.updateBadSignature": "v{version} 의 서명이 맞지 않아 설치하지 않았습니다. nyabi.me 에서만 받으세요.",
     "update.title": "Mollu v{version} 이 나왔습니다",
-    "update.body": "지금 버전: v{current}. 서명을 확인했습니다. 변경 내역: {notes}",
+    "update.body": "지금 버전: v{current}. 서명을 확인했습니다. 자세히: {page}",
     "update.confirm": "설치",
     "update.cancel": "나중에",
     "error.noApiKey": "API 키가 설정되지 않았습니다",
@@ -3957,11 +3957,10 @@ var Mollu = class {
         settled = true;
         resolve(value);
       };
-      const notes = `${String(this._meta?.source ?? "").replace(/\/+$/, "")}/releases/latest`;
       try {
         BdApi.UI.showConfirmationModal(
           t("update.title", { version }),
-          t("update.body", { current, notes }),
+          t("update.body", { current, page: this._meta?.website }),
           {
             confirmText: t("update.confirm"),
             cancelText: t("update.cancel"),

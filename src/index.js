@@ -253,11 +253,10 @@ export default class Mollu {
                 settled = true;
                 resolve(value);
             };
-            const notes = `${String(this._meta?.source ?? "").replace(/\/+$/, "")}/releases/latest`;
             try {
                 BdApi.UI.showConfirmationModal(
                     t("update.title", { version }),
-                    t("update.body", { current, notes }),
+                    t("update.body", { current, page: this._meta?.website }),
                     {
                         confirmText: t("update.confirm"),
                         cancelText: t("update.cancel"),
