@@ -16,7 +16,7 @@
 
 ## 설치
 
-1. [**Mollu.plugin.js**](https://github.com/nyabi-gh/Mollu/releases/latest/download/Mollu.plugin.js) 를 받습니다.
+1. [nyabi.me](https://www.nyabi.me/ko/mollu-discord/) 에서 **Mollu.plugin.js** 를 받습니다.
 2. BetterDiscord 설정 → Plugins → **Open Plugins Folder** 를 눌러 열리는 폴더에 넣습니다.
 3. 플러그인 목록에서 **Mollu** 를 켭니다.
 
@@ -71,10 +71,12 @@ BetterDiscord 1.14.0 이상이 필요합니다.
 
 ## 배포 (관리자용)
 
-자동 업데이트는 서명된 릴리스만 설치합니다.
+파일은 `dl.nyabi.me` 에서 제공하고, 자동 업데이트는 서명된 파일만 설치합니다. 서명은 두 가지입니다. 플러그인은 `Mollu.plugin.js.sig` 를, 배포 서버는 `dl-publisher` 의 `sign_release.py` 가 만드는 `release.json.sig` 를 확인합니다.
 
-1. 처음 한 번 `npm run keygen` 으로 서명 키를 만듭니다. 개인키는 `~/.config/mollu/update-signing-key.pem` 에 저장되니 따로 백업해 두세요. 잃어버리면 이미 배포된 빌드는 더 이상 업데이트를 받을 수 없습니다.
-2. 개인키를 저장소 Secret 으로 등록합니다: `gh secret set MOLLU_SIGNING_KEY < ~/.config/mollu/update-signing-key.pem`
-3. `meta.json` 과 `package.json` 의 버전을 올리고, 빌드한 `dist/` 까지 커밋한 뒤 같은 버전의 태그(`v1.5.0` 등)를 푸시합니다. 그러면 워크플로가 검사, 서명, 릴리스를 진행합니다.
+1. 처음 한 번 `npm run keygen` 으로 플러그인 서명 키를 만듭니다. 개인키는 `~/.config/mollu/update-signing-key.pem` 에 저장되니 맥북 밖에도 백업해 두세요. 잃어버리면 이미 배포된 빌드는 더 이상 업데이트를 받을 수 없습니다.
+2. `meta.json` 과 `package.json` 의 버전을 올리고, `npm test` 로 만든 `dist/` 까지 커밋한 뒤 같은 버전의 태그(`v1.6.0` 등)를 Gitea 에 푸시합니다.
+3. `npm run sign -- --key="$HOME/.config/mollu/update-signing-key.pem"` 으로 서명합니다.
+4. Gitea 에 그 태그의 릴리스 초안을 만들고 `Mollu.plugin.js` 와 `Mollu.plugin.js.sig` 를 올립니다.
+5. `dl-publisher` 에서 `sign_release.py mollu v1.6.0` 을 실행합니다.
 
-`dist/Undertone.plugin.js` 는 1.5.x 버전이 업데이트를 받는 파일이므로 릴리스에서 빼면 안 됩니다.
+GitHub 에는 새 주소를 알려 주는 전환 버전만 한 번 올립니다. 이때는 `.github/workflows/release.yml` 이 옛 키로 서명하고, `Undertone.plugin.js` 도 1.5.x 버전을 위해 함께 올립니다.

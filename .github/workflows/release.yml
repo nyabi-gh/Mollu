@@ -1,6 +1,8 @@
 name: Release
 
-# Push a tag named after meta.json's version (v1.3.0) to publish the plugin with its signature.
+# Only for the one release that moves installed plugins from GitHub to dl.nyabi.me. They trust the
+# key in this repository's MOLLU_SIGNING_KEY secret, whose public half OLD_PUBLIC_KEY is; the plugin
+# itself already ships the new key. Later releases are signed on the Mac (README).
 # Release notes come from docs/releases/<tag>.md when that file exists.
 on:
   push:
@@ -11,6 +13,7 @@ permissions:
 
 jobs:
   release:
+    if: github.server_url == 'https://github.com'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -33,7 +36,8 @@ jobs:
       - name: Sign
         env:
           MOLLU_SIGNING_KEY: ${{ secrets.MOLLU_SIGNING_KEY }}
-        run: npm run sign
+          OLD_PUBLIC_KEY: MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEMgO1qbsTM4gt1c2NVOY3WrZpToLrIeHAzud3zNHfbPyvK1sh9VAAQn+EODVdwpx2wBATMorvNfzq8jieCCjGzA==
+        run: npm run sign -- "--public=$OLD_PUBLIC_KEY"
       - name: Publish
         env:
           GH_TOKEN: ${{ github.token }}
