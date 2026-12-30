@@ -79,4 +79,4 @@ BetterDiscord 1.14.0 이상이 필요합니다.
 4. Gitea 에 그 태그의 릴리스 초안을 만들고 `Mollu.plugin.js` 와 `Mollu.plugin.js.sig` 를 올립니다.
 5. `dl-publisher` 에서 `sign_release.py mollu v1.6.0` 을 실행합니다.
 
-GitHub 에는 새 주소를 알려 주는 전환 버전만 한 번 올립니다. 이때는 `.github/workflows/release.yml` 이 옛 키로 서명하고, `Undertone.plugin.js` 도 1.5.x 버전을 위해 함께 올립니다.
+GitHub 에는 새 주소를 알려 주는 전환 버전 1.6.0 을 한 번 올렸고, 더 올리지 않습니다. 1.5.x 버전은 거기서 1.6.0 을 받아야 새 주소로 넘어오므로 그 릴리스는 지우지 마세요.
