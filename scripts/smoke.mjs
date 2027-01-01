@@ -1474,6 +1474,20 @@ check("rename: what Undertone saved replaces what Mollu 1.4 left behind, and mov
 
 const { latestVersion, readVersion, isNewer, Updater, verifySignature } = await import("../src/updater.js");
 
+check("updater: the update question links to the plugin's page", () => {
+    const instance = new Plugin({ name: meta.name, website: meta.website });
+    const previous = BdApi.UI.showConfirmationModal;
+    let body;
+    BdApi.UI.showConfirmationModal = (title, text) => (body = text);
+    try {
+        instance._confirmUpdate({ version: "9.9.9", current: "1.0.0" });
+    } finally {
+        BdApi.UI.showConfirmationModal = previous;
+    }
+    assert.match(meta.website, /^https:\/\/www\.nyabi\.me\//);
+    assert.ok(body.includes(meta.website), body);
+});
+
 check("updater: only a plain version number is read from latest.json", () => {
     assert.equal(latestVersion('{"version": "1.6.0", "files": []}'), "1.6.0");
     for (const version of ["1.6", "v1.6.0", "1.6.0/../../other", "1.6.0-beta.1", "", null, 1]) {

@@ -71,10 +71,12 @@ Change them under `Fine-tuning` in settings.
 
 ## Releasing (maintainers)
 
-Automatic updates install only signed releases.
+Files are served from `dl.nyabi.me`, and automatic updates install only signed files. There are two signatures: the plugin checks `Mollu.plugin.js.sig`, and the publishing server checks `release.json.sig`, which `sign_release.py` in `dl-publisher` makes.
 
-1. Once, run `npm run keygen`. The private key goes to `~/.config/mollu/update-signing-key.pem`; back it up. Without it, builds already out there can never update again.
-2. Store it as a repository secret: `gh secret set MOLLU_SIGNING_KEY < ~/.config/mollu/update-signing-key.pem`
-3. Bump the version in `meta.json` and `package.json`, commit the built `dist/`, and push a matching tag (such as `v1.5.0`). The workflow checks, signs and publishes the release.
+1. Once, run `npm run keygen` to make the plugin's signing key. The private key goes to `~/.config/mollu/update-signing-key.pem`; back it up off the MacBook too. Without it, builds already out there can never update again.
+2. Bump the version in `meta.json` and `package.json`, commit the `dist/` that `npm test` builds, and push a matching tag (such as `v1.6.0`) to Gitea.
+3. Sign it with `npm run sign -- --key="$HOME/.config/mollu/update-signing-key.pem"`.
+4. Make a draft release for the tag on Gitea with `Mollu.plugin.js` and `Mollu.plugin.js.sig`.
+5. In `dl-publisher`, run `sign_release.py mollu v1.6.0`.
 
-`dist/Undertone.plugin.js` is what versions 1.5.x update from, so keep it in every release.
+GitHub got one transition version, 1.6.0, which tells installed plugins the new address, and gets no more. Versions 1.5.x have to update to 1.6.0 from there first, so do not delete that release.
