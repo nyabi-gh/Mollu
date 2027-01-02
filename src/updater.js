@@ -3,13 +3,13 @@ import { getText } from "./lib/net.js";
 import { logger } from "./lib/logger.js";
 import { UPDATE_PUBLIC_KEY } from "./update-key.js";
 
-const RELEASES = "https://dl.nyabi.me/mollu";
+export const RELEASES = "https://github.com/nyabi-gh/Mollu/releases";
 const MAX_BYTES = 5 * 1024 * 1024;
 
 export function latestVersion(text) {
     try {
         const { version } = JSON.parse(text);
-        return /^\d+\.\d+\.\d+$/.test(version) ? version : null;
+        return typeof version === "string" && /^\d+\.\d+\.\d+$/.test(version) ? version : null;
     } catch {
         return null;
     }
@@ -115,13 +115,13 @@ export class Updater {
         let url;
         let text;
         try {
-            version = latestVersion(await getText(`${RELEASES}/latest.json`));
+            version = latestVersion(await getText(`${RELEASES}/latest/download/latest.json`));
             if (version && !isNewer(version, current)) {
                 if (announce) this._onResult({ status: "current", version: current });
                 return null;
             }
             if (version) {
-                url = `${RELEASES}/v${version}/${NAME}.plugin.js`;
+                url = `${RELEASES}/download/v${version}/${NAME}.plugin.js`;
                 text = await getText(url);
             }
         } catch (e) {

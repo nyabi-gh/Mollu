@@ -1,8 +1,9 @@
 /**
  * @name Undertone
  * @author Nyabi
- * @version 1.6.0
+ * @version 1.6.1
  * @description Auto-translates messages in chosen Discord servers into the language you pick, shown under the original.
+ * @source https://github.com/nyabi-gh/Mollu
  * @website https://www.nyabi.me/en/mollu-discord/
  */
 
@@ -137,12 +138,12 @@ var STRINGS = {
     "toast.cacheCleared": "Cleared {count} cached translations",
     "toast.updated": "Updated to v{version}",
     "toast.upToDate": "Already up to date (v{version})",
-    "toast.updateUnavailable": "No release to update from. Check nyabi.me.",
+    "toast.updateUnavailable": "No release to update from. Check the plugin's source repository.",
     "toast.updateFailed": "Could not check for updates · {message}",
     "toast.updateUnsigned": "v{version} is out but carries no signature, so it was not installed",
-    "toast.updateBadSignature": "v{version} failed its signature check and was not installed. Download it only from nyabi.me.",
+    "toast.updateBadSignature": "v{version} failed its signature check and was not installed. Download it only from the official repository.",
     "update.title": "Mollu v{version} is available",
-    "update.body": "Installed: v{current}. The signature checks out. More: {page}",
+    "update.body": "Installed: v{current}. The signature checks out. What changed: {notes}",
     "update.confirm": "Install",
     "update.cancel": "Later",
     "error.noApiKey": "No API key configured",
@@ -265,12 +266,12 @@ var STRINGS = {
     "toast.cacheCleared": "번역 캐시 {count}개를 비웠습니다",
     "toast.updated": "v{version} 로 업데이트했습니다",
     "toast.upToDate": "이미 최신 버전입니다 (v{version})",
-    "toast.updateUnavailable": "업데이트를 받을 릴리즈가 없습니다. nyabi.me 를 확인하세요.",
+    "toast.updateUnavailable": "업데이트를 받을 릴리즈가 없습니다. 플러그인의 소스 저장소를 확인하세요.",
     "toast.updateFailed": "업데이트를 확인하지 못했습니다 · {message}",
     "toast.updateUnsigned": "v{version} 이 나왔지만 서명이 없어 설치하지 않았습니다",
-    "toast.updateBadSignature": "v{version} 의 서명이 맞지 않아 설치하지 않았습니다. nyabi.me 에서만 받으세요.",
+    "toast.updateBadSignature": "v{version} 의 서명이 맞지 않아 설치하지 않았습니다. 공식 저장소에서만 받으세요.",
     "update.title": "Mollu v{version} 이 나왔습니다",
-    "update.body": "지금 버전: v{current}. 서명을 확인했습니다. 자세히: {page}",
+    "update.body": "지금 버전: v{current}. 서명을 확인했습니다. 변경 내역: {notes}",
     "update.confirm": "설치",
     "update.cancel": "나중에",
     "error.noApiKey": "API 키가 설정되지 않았습니다",
@@ -3210,15 +3211,15 @@ var OutgoingPatch = class {
 };
 
 // src/update-key.js
-var UPDATE_PUBLIC_KEY = "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAE6zASjp2F8PwcaydO7zFjtRlX+Qt7iY+pPehlgQ/9Mks4WNQdHCrXWdYEVVXwXD/O/NQNxYjAvIJUTXNYMRtcvw==";
+var UPDATE_PUBLIC_KEY = "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEMgO1qbsTM4gt1c2NVOY3WrZpToLrIeHAzud3zNHfbPyvK1sh9VAAQn+EODVdwpx2wBATMorvNfzq8jieCCjGzA==";
 
 // src/updater.js
-var RELEASES = "https://dl.nyabi.me/mollu";
+var RELEASES = "https://github.com/nyabi-gh/Mollu/releases";
 var MAX_BYTES = 5 * 1024 * 1024;
 function latestVersion(text) {
   try {
     const { version } = JSON.parse(text);
-    return /^\d+\.\d+\.\d+$/.test(version) ? version : null;
+    return typeof version === "string" && /^\d+\.\d+\.\d+$/.test(version) ? version : null;
   } catch {
     return null;
   }
@@ -3309,13 +3310,13 @@ var Updater = class {
     let url;
     let text;
     try {
-      version = latestVersion(await getText(`${RELEASES}/latest.json`));
+      version = latestVersion(await getText(`${RELEASES}/latest/download/latest.json`));
       if (version && !isNewer(version, current)) {
         if (announce) this._onResult({ status: "current", version: current });
         return null;
       }
       if (version) {
-        url = `${RELEASES}/v${version}/${NAME}.plugin.js`;
+        url = `${RELEASES}/download/v${version}/${NAME}.plugin.js`;
         text = await getText(url);
       }
     } catch (e) {
@@ -3960,7 +3961,7 @@ var Mollu = class {
       try {
         BdApi.UI.showConfirmationModal(
           t("update.title", { version }),
-          t("update.body", { current, page: this._meta?.website }),
+          t("update.body", { current, notes: `${RELEASES}/tag/v${version}` }),
           {
             confirmText: t("update.confirm"),
             cancelText: t("update.cancel"),
