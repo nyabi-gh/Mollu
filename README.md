@@ -71,12 +71,10 @@ BetterDiscord 1.14.0 이상이 필요합니다.
 
 ## 배포 (관리자용)
 
-파일은 `dl.nyabi.me` 에서 제공하고, 자동 업데이트는 서명된 파일만 설치합니다. 서명은 두 가지입니다. 플러그인은 `Mollu.plugin.js.sig` 를, 배포 서버는 `dl-publisher` 의 `sign_release.py` 가 만드는 `release.json.sig` 를 확인합니다.
+GitHub Releases에서 설치 파일과 업데이트를 제공합니다. 1.6.0 사용자는 기존 주소에서 서명된 1.6.1을 한 번 받은 뒤 GitHub에서 업데이트합니다. 자동 업데이트를 껐다면 설정에서 직접 확인하거나 [최신 릴리스](https://github.com/nyabi-gh/Mollu/releases/latest)에서 `Mollu.plugin.js`를 받으세요. 설정 파일은 그대로 둡니다.
 
-1. 처음 한 번 `npm run keygen` 으로 플러그인 서명 키를 만듭니다. 개인키는 `~/.config/mollu/update-signing-key.pem` 에 저장되니 맥북 밖에도 백업해 두세요. 잃어버리면 이미 배포된 빌드는 더 이상 업데이트를 받을 수 없습니다.
-2. `meta.json` 과 `package.json` 의 버전을 올리고, `npm test` 로 만든 `dist/` 까지 커밋한 뒤 같은 버전의 태그(`v1.6.0` 등)를 Gitea 에 푸시합니다.
-3. `npm run sign -- --key="$HOME/.config/mollu/update-signing-key.pem"` 으로 서명합니다.
-4. Gitea 에 그 태그의 릴리스 초안을 만들고 `Mollu.plugin.js` 와 `Mollu.plugin.js.sig` 를 올립니다.
-5. `dl-publisher` 에서 `sign_release.py mollu v1.6.0` 을 실행합니다.
+1. `meta.json`, `package.json`, `package-lock.json`의 버전을 맞추고 `npm test`로 다시 만든 `dist/`의 두 플러그인을 함께 커밋합니다.
+2. 검사한 커밋을 `main`에 병합하고 같은 버전의 태그(예: `v1.6.1`)를 푸시합니다.
+3. [Release](.github/workflows/release.yml)가 `MOLLU_SIGNING_KEY`로 서명하고 `src/update-key.js`의 공개 키와 대조합니다. 릴리스에 `latest.json`과 두 플러그인, 각각의 `.sig`가 있는지 확인합니다.
 
-GitHub 에는 새 주소를 알려 주는 전환 버전 1.6.0 을 한 번 올렸고, 더 올리지 않습니다. 1.5.x 버전은 거기서 1.6.0 을 받아야 새 주소로 넘어오므로 그 릴리스는 지우지 마세요.
+1.5.x의 일부 버전은 `Undertone.plugin.js`로 업데이트합니다. 이 파일과 서명을 유지하세요. 1.6.0 전용 서명은 별도 키로 만들며 GitHub의 서명과 서로 바꿔 쓸 수 없습니다.

@@ -71,12 +71,10 @@ Change them under `Fine-tuning` in settings.
 
 ## Releasing (maintainers)
 
-Files are served from `dl.nyabi.me`, and automatic updates install only signed files. There are two signatures: the plugin checks `Mollu.plugin.js.sig`, and the publishing server checks `release.json.sig`, which `sign_release.py` in `dl-publisher` makes.
+Installers and updates are on GitHub Releases. Version 1.6.0 gets a signed copy of 1.6.1 from its original address once and then checks GitHub. If automatic updates are off, check manually in settings or download `Mollu.plugin.js` from the [latest release](https://github.com/nyabi-gh/Mollu/releases/latest). Keep the settings file.
 
-1. Once, run `npm run keygen` to make the plugin's signing key. The private key goes to `~/.config/mollu/update-signing-key.pem`; back it up off the MacBook too. Without it, builds already out there can never update again.
-2. Bump the version in `meta.json` and `package.json`, commit the `dist/` that `npm test` builds, and push a matching tag (such as `v1.6.0`) to Gitea.
-3. Sign it with `npm run sign -- --key="$HOME/.config/mollu/update-signing-key.pem"`.
-4. Make a draft release for the tag on Gitea with `Mollu.plugin.js` and `Mollu.plugin.js.sig`.
-5. In `dl-publisher`, run `sign_release.py mollu v1.6.0`.
+1. Set the same version in `meta.json`, `package.json` and `package-lock.json`. Run `npm test` and commit both rebuilt plugins in `dist/`.
+2. Merge the tested commit into `main` and push its matching tag (for example, `v1.6.1`).
+3. [Release](.github/workflows/release.yml) signs with `MOLLU_SIGNING_KEY` and checks the signatures against `src/update-key.js`. Verify that the release includes `latest.json`, both plugins and both `.sig` files.
 
-GitHub got one transition version, 1.6.0, which tells installed plugins the new address, and gets no more. Versions 1.5.x have to update to 1.6.0 from there first, so do not delete that release.
+Some 1.5.x builds update from `Undertone.plugin.js`. Keep that file and its signature. Version 1.6.0 uses a separate signing key, so the signatures at its original address and on GitHub are different.

@@ -1474,7 +1474,7 @@ check("rename: what Undertone saved replaces what Mollu 1.4 left behind, and mov
 
 const { latestVersion, readVersion, isNewer, Updater, verifySignature } = await import("../src/updater.js");
 
-check("updater: the update question links to the plugin's page", () => {
+check("updater: the update question links to the offered GitHub release", () => {
     const instance = new Plugin({ name: meta.name, website: meta.website });
     const previous = BdApi.UI.showConfirmationModal;
     let body;
@@ -1484,13 +1484,13 @@ check("updater: the update question links to the plugin's page", () => {
     } finally {
         BdApi.UI.showConfirmationModal = previous;
     }
-    assert.match(meta.website, /^https:\/\/www\.nyabi\.me\//);
-    assert.ok(body.includes(meta.website), body);
+    assert.equal(meta.source, "https://github.com/nyabi-gh/Mollu");
+    assert.ok(body.includes(`${meta.source}/releases/tag/v9.9.9`), body);
 });
 
 check("updater: only a plain version number is read from latest.json", () => {
     assert.equal(latestVersion('{"version": "1.6.0", "files": []}'), "1.6.0");
-    for (const version of ["1.6", "v1.6.0", "1.6.0/../../other", "1.6.0-beta.1", "", null, 1]) {
+    for (const version of ["1.6", "v1.6.0", "1.6.0/../../other", "1.6.0-beta.1", "", null, 1, ["1.6.0"]]) {
         assert.equal(latestVersion(JSON.stringify({ version })), null, String(version));
     }
     assert.equal(latestVersion("null"), null);
@@ -2666,9 +2666,11 @@ await checkAsync(
         let latest = "1.3.0";
         const previous = BdApi.Net.fetch;
         BdApi.Net.fetch = async (url) => {
-            const file = `https://dl.nyabi.me/mollu/v${latest}/Mollu.plugin.js`;
+            const file = `https://github.com/nyabi-gh/Mollu/releases/download/v${latest}/Mollu.plugin.js`;
             const body = {
-                "https://dl.nyabi.me/mollu/latest.json": JSON.stringify({ version: latest }),
+                "https://github.com/nyabi-gh/Mollu/releases/latest/download/latest.json": JSON.stringify({
+                    version: latest,
+                }),
                 [file]: served.text,
                 [`${file}.sig`]: served.sig,
             }[url];

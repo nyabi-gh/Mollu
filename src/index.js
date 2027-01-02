@@ -10,7 +10,7 @@ import { LanguageDetector } from "./translation/language-detector.js";
 import { MessagePatch } from "./message-patch.js";
 import { Hotkey } from "./hotkey.js";
 import { OutgoingPatch, findMessageActions, waitForMessageActions } from "./outgoing-patch.js";
-import { Updater } from "./updater.js";
+import { RELEASES, Updater } from "./updater.js";
 import { isLegacyCopy, handOff, retireLegacy, reclaimInterimData } from "./rename.js";
 import { ContextMenus } from "./context-menu.js";
 import { BlockControls } from "./ui/block-controls.js";
@@ -256,7 +256,7 @@ export default class Mollu {
             try {
                 BdApi.UI.showConfirmationModal(
                     t("update.title", { version }),
-                    t("update.body", { current, page: this._meta?.website }),
+                    t("update.body", { current, notes: `${RELEASES}/tag/v${version}` }),
                     {
                         confirmText: t("update.confirm"),
                         cancelText: t("update.cancel"),
